@@ -63,16 +63,13 @@ class SphericalRadonTransform(ssla.LinearOperator):
         self.Ayx = scs.linalg.aslinearoperator(Ayx)
         self.Azr = scs.linalg.aslinearoperator(Azr)
 
-        self.shape = tuple([np.prod(self.data_shape), np.prod(self.im_shape)])
-        self.dtype = self.Ayx.dtype
+        super().__init__(self.Ayx.dtype,
+                         (int(np.prod(self.data_shape)), int(np.prod(self.im_shape))))
 
     def _matvec(self,x):
         return self.fwd(x.reshape(self.im_shape)).flatten()
-    
+
     def _rmatvec(self,y):
-        return self.bwd(y.reshape(self.data_shape)).flatten()
-    
-    def _adjoint(self,y):
         return self.bwd(y.reshape(self.data_shape)).flatten()
 
     def fwd(self,x):
