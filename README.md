@@ -57,7 +57,7 @@ conda install matplotlib
 conda install scikit-image
 ```
 
-`phantominator`: package for easy generation of numerical phantoms (3D phantoms in the SRT examples)
+`phantominator`: package for easy generation of numerical phantoms (3D phantoms in the SRT and PACT examples)
 ```bash
 pip install phantominator
 ```
@@ -147,4 +147,4 @@ python pact_example_cupy.py
 | `crtzr_example.py` | CPU | CRT in the (z, r) half-plane (`CircularRadonTransform_ZR`) of a 128 x 256 Shepp-Logan phantom, with 512 centers on the z-axis. Computes the forward and adjoint transforms and an LSQR reconstruction (SciPy); saves the images to `crt_zr.png`. |
 | `srt_example.py` | CPU | 3D SRT (`SphericalRadonTransform`) of a 128 x 256 x 256 Shepp-Logan phantom, with 360 angles x 128 heights. Runs an adjoint (inner product) test and an LSQR reconstruction (SciPy). |
 | `srt_example_cupy.py` | GPU | 3D SRT on the GPU (`SphericalRadonTransformGPU`), same phantom with 360 angles x 256 heights. Runs an adjoint test and an LSQR reconstruction (PyLops, up to 10,000 iterations); saves slices of the true and reconstructed images and of the error to `3d_slice.png`. |
-| `pact_example_cupy.py` | GPU | PACT operator (`PACTOperator`) for a 64 x 128 x 128 image, with 64 angles x 9 heights. Runs an adjoint test and validates the operator against the analytic pressure (N-shaped wave) of a uniform ball, reporting the errors of the SRT data, of the g-to-p step, and of the full operator; saves the plots of $g$ and $p$ for two transducers to `pact_ball.png`. Runs in a few seconds. |
+| `pact_example_cupy.py` | GPU | PACT operator (`PACTOperator`) for a 64 x 128 x 128 image, with 128 angles x 128 heights. Runs an adjoint test and validates the operator against the analytic pressure (N-shaped wave) of a uniform ball, reporting the errors of the SRT data, of the g-to-p step, and of the full operator; saves the plots of $g$ and $p$ for two transducers to `pact_ball.png`. Then reconstructs a 3D Shepp-Logan phantom from PACT data with 1% noise (50 LSQR iterations, PyLops); saves slices of the true and reconstructed images and of the error, the pressure data, and the error history to `pact_recon.png`. Runs in about 15 seconds. |

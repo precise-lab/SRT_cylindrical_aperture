@@ -12,6 +12,8 @@
 import numpy as np
 import cupy as cp
 import matplotlib.pyplot as plt
+import pylops
+from phantominator import shepp_logan
 
 import sys
 sys.path.append('../')
@@ -142,6 +144,62 @@ def test_ball(pact, L, H, R, angles, heights, center, radius):
     plt.savefig("pact_ball.png")
 
 
+def test_recon(pact, noise_level=0.01, niter=50, seed=0):
+    """
+    Reconstruct a 3D Shepp-Logan phantom from noisy PACT data with LSQR.
+    The noise is Gaussian with standard deviation noise_level*max|p|.
+    The relative error of the reconstruction is recorded at each iteration.
+    """
+    F = cp.asarray(shepp_logan(pact.im_shape), dtype=pact.dtype)
+
+    p_clean = pact.fwd(F)
+    sigma = noise_level*float(cp.abs(p_clean).max())
+    rng = cp.random.default_rng(seed)
+    p = p_clean + sigma*rng.standard_normal(p_clean.shape, dtype=pact.dtype)
+
+    rel_err = []
+    def callback(x):
+        rel_err.append(float(cp.linalg.norm(x - F.ravel())/cp.linalg.norm(F)))
+
+    sol = pylops.optimization.basic.lsqr(pact, p.ravel(), cp.zeros(pact.shape[1], dtype=pact.dtype),
+                                         niter=niter, calc_var=False, show=False, callback=callback)
+    F_hat = sol[0].reshape(pact.im_shape)
+
+    print("LSQR, noise {:.1%} of max|p|, {} iterations: relative error {:.3e} (minimum {:.3e} at iteration {})".format(
+        noise_level, niter, rel_err[-1], min(rel_err), int(np.argmin(rel_err)) + 1))
+
+    # Central slices of the true and reconstructed images, data, and convergence history
+    F_np = cp.asnumpy(F)
+    F_hat_np = cp.asnumpy(F_hat)
+    iz, iy = pact.im_shape[0]//2, pact.im_shape[1]//2
+    vmin, vmax = F_np.min(), F_np.max()
+
+    fig, ax = plt.subplots(2, 4, figsize=(18, 7))
+    for row, (sl, name) in enumerate([(np.s_[iz, :, :], 'xy slice'), (np.s_[:, iy, :], 'xz slice')]):
+        for col, (img, title, lim) in enumerate([(F_np[sl], 'True', (vmin, vmax)),
+                                                 (F_hat_np[sl], 'LSQR', (vmin, vmax)),
+                                                 (np.abs(F_np[sl] - F_hat_np[sl]), '|Error|', (None, None))]):
+            im = ax[row, col].imshow(img, vmin=lim[0], vmax=lim[1])
+            ax[row, col].set_title('{}, {}'.format(title, name))
+            plt.colorbar(im, ax=ax[row, col])
+
+    Na, Nh = pact.data_shape[0], pact.data_shape[1]
+    im = ax[0, 3].imshow(cp.asnumpy(p[:, Nh//2, :]), aspect='auto',
+                         extent=[pact.t[0], pact.t[-1], 360., 0.])
+    ax[0, 3].set_title('Noisy pressure data, central height')
+    ax[0, 3].set_xlabel('t')
+    ax[0, 3].set_ylabel('angle [deg]')
+    plt.colorbar(im, ax=ax[0, 3])
+
+    ax[1, 3].semilogy(np.arange(1, len(rel_err) + 1), rel_err)
+    ax[1, 3].set_title('Relative error')
+    ax[1, 3].set_xlabel('LSQR iteration')
+    ax[1, 3].grid(True, which='both', alpha=0.3)
+
+    plt.tight_layout()
+    plt.savefig("pact_recon.png")
+
+
 if __name__ == "__main__":
     """
     Example implementation of the photoacoustic computed tomography (PACT) imaging
@@ -159,10 +217,10 @@ if __name__ == "__main__":
 
     #Imager
     R = 0.75
-    Na = 64
+    Na = 128
     angles = np.linspace(0, 2*np.pi, Na, endpoint=False)
-    Nh = 9
-    heights = np.linspace(-0.5*H, 0.5*H, Nh)
+    Nh = 2*im_shape[0]
+    heights = np.linspace(-H, H, Nh)
 
     dr = Lx/(2*im_shape[2])
 
@@ -182,3 +240,4 @@ if __name__ == "__main__":
 
     test_adj(pact)
     test_ball(pact, Lx, H, R, angles, heights, center=[0.08, -0.05, 0.02], radius=0.15)
+    test_recon(pact, noise_level=0.01, niter=50)
