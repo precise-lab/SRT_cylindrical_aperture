@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "caSRT"
+version = "0.1.0"
+description = "Spherical Radon transform with cylindrical apertures, on CPU and GPU, and a PACT imaging operator"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Luke Lozenski" },
+    { name = "Refik Mert Cam" },
+    { name = "Mark Anastasio" },
+    { name = "Umberto Villa" },
+]
+dependencies = [
+    "numpy",
+    "scipy",
+]
+
+[project.optional-dependencies]
+# GPU classes (SphericalRadonTransformGPU, PACTOperator, CircularRadonTransform.tocuda).
+# Pick the extra that matches your CUDA version.
+cuda12 = ["cupy-cuda12x", "pylops>=2"]
+cuda13 = ["cupy-cuda13x", "pylops>=2"]
+# Extra packages used by the scripts in applications/
+examples = ["matplotlib", "scikit-image", "phantominator"]
+
+[project.urls]
+Homepage = "https://github.com/precise-lab/SRT_cylindrical_aperture"
+Paper = "https://arxiv.org/abs/2205.05585"
+
+[tool.setuptools]
+packages = ["caSRT"]

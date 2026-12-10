@@ -28,6 +28,35 @@ The spherical Radon transform (SRT) is an integral transform that maps a functio
 In this repository we provide our implementation of the SRT and its adjoint on the CPU and GPU, a photoacoustic computed tomography (PACT) imaging operator built on the SRT, and example applications.
 
 
+# Installation
+
+Install from GitHub with `pip`:
+```bash
+pip install "caSRT @ git+https://github.com/precise-lab/SRT_cylindrical_aperture.git"
+```
+
+Or clone the repository and install it in editable mode, so that changes to the source code take effect without reinstalling:
+```bash
+git clone https://github.com/precise-lab/SRT_cylindrical_aperture.git
+cd SRT_cylindrical_aperture
+pip install -e .
+```
+
+This installs the CPU code and its dependencies (`numpy` and `scipy`). Extras install the optional dependencies described below:
+
+| Extra | Installs | Needed for |
+|---|---|---|
+| `cuda12` | `cupy-cuda12x`, `pylops` | GPU classes, CUDA 12.x |
+| `cuda13` | `cupy-cuda13x`, `pylops` | GPU classes, CUDA 13.x |
+| `examples` | `matplotlib`, `scikit-image`, `phantominator` | scripts in `applications` |
+
+For example:
+```bash
+pip install "caSRT[cuda13,examples] @ git+https://github.com/precise-lab/SRT_cylindrical_aperture.git"
+pip install -e ".[cuda13,examples]"     # editable install, from the repository folder
+```
+
+
 # Dependencies 
 
 `numpy` and `scipy`: arrays, sparse matrices, and iterative solvers
@@ -45,7 +74,7 @@ pip install cupy-cuda13x
 pip install pylops
 ```
 
-**Note:** `import caSRT` imports CuPy and PyLops, so both are needed also to run the CPU examples.
+**Note:** CuPy and PyLops are optional. Without them, `import caSRT` provides only the CPU classes, and `CircularRadonTransform.tocuda()` raises an `ImportError`.
 
 `matplotlib`: plotting in the examples
 ```bash
@@ -135,7 +164,7 @@ t = pact.t                                  # time samples
 
 # Examples
 
-The example codes are in the `applications` folder. They add the parent folder to the Python path, so run them from `applications`:
+The example codes are in the `applications` folder. They add the parent folder to the Python path, so they run from `applications` also without installing `caSRT`:
 ```bash
 cd applications
 python pact_example_cupy.py

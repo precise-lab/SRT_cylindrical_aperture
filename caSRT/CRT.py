@@ -13,9 +13,6 @@ import numpy as np
 import scipy as sc
 import scipy.sparse as scs
 
-import cupy as cp
-import cupyx
-
 class CircularRadonTransform:
 
     """
@@ -89,6 +86,8 @@ class CircularRadonTransform:
             return self.A.T*y
     
     def tocuda(self):
+         import cupy as cp
+         import cupyx.scipy.sparse
          return cupyx.scipy.sparse.csr_matrix(self.A, dtype=cp.float32)
 
             
@@ -229,6 +228,8 @@ class CircularRadonTransform_ZR:
             return self.A.T*y
     
     def tocuda(self):
+         import cupy as cp
+         import cupyx.scipy.sparse
          return cupyx.scipy.sparse.csr_matrix(self.A, dtype=cp.float32)
 
             
