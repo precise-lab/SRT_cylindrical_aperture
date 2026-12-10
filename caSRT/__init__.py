@@ -11,4 +11,9 @@
 # Software Foundation) version 3.0 dated June 2007.
 from .SRT import *
 from .CRT import *
-from .SRT_cupy import *
+
+# The GPU classes need CuPy and PyLops, which are optional dependencies
+try:
+    from .SRT_cupy import *
+except ImportError:
+    pass
