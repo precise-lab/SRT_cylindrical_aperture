@@ -9,8 +9,7 @@ Companion code for technical note
 
 and journal article
 
-> L. Lozenski, R. Mert Cam, M. Anastasio, U. Villa. _ProxNF: Neural Field Proximal Training for
-High-Resolution 4D Dynamic Image Reconstruction_, (2024), Submitted to IEEE Transactions on Computational Imaging
+> L. Lozenski, R. M. Cam, M. D. Pagel, M. A. Anastasio and U. Villa, "ProxNF: Neural Field Proximal Training for High-Resolution 4D Dynamic Image Reconstruction," in IEEE Transactions on Computational Imaging, vol. 10, pp. 1368-1383, 2024, doi: [10.1109/TCI.2024.3458397](https://ieeexplore.ieee.org/document/10675448)
 
 
 Based on formulation proposed by Haltmeier and Moon in 
