@@ -214,8 +214,9 @@ class CircularRadonTransform_ZR:
             self.heights = heights
             
 
-        self.A, self.numCircles = self._get_system_matrix(self.Nz, self.H, self.Nr, self.min_radius,
+        self.A, self.radii = self._get_system_matrix(self.Nz, self.H, self.Nr, self.min_radius,
                                          self.max_radius, self.heights)
+        self.numCircles = self.radii.shape[0]
 
             
         self.shape = [self.numCircles*len(self.heights), self.Nz*self.Nr]
@@ -234,17 +235,20 @@ class CircularRadonTransform_ZR:
     def _get_system_matrix(self, Nz, H, Nr, min_radius, max_radius, heights):
         # Define the number of angles.
         nH = len(heights)
-        h_max = np.max(heights)
-        
-        # Radii for the circles.
+        h_max = np.max(np.abs(heights))
+
+        # Radii for the circles: up to the distance between the farthest transducer and the
+        # farthest point of the image domain (r <= max_radius, |z| <= H/2), plus half a pixel
+        # to account for the nearest-neighbor binning.
         dr = (max_radius-min_radius)/Nr
-        radii = np.arange(min_radius+dr,np.sqrt(max_radius**2+0.25*(H+h_max)**2)+0.5*dr,dr)
+        dz = H/Nz
+        rho_max = np.sqrt((max_radius+0.5*dr)**2 + (0.5*H+0.5*dz+h_max)**2)
+        radii = np.arange(min_radius+dr, rho_max+dr, dr)
         numCircles = radii.shape[0]
 
         # Image coordinates.
 
         # Determine the quarature parameters.
-        dz = H/Nz
         dzr_sqrt = np.sqrt(dz*dr)
         nPhi = np.ceil((4.*np.pi/dzr_sqrt)*radii)
         dPhi = 2*np.pi/nPhi
@@ -313,5 +317,5 @@ class CircularRadonTransform_ZR:
     
         # Create sparse matrix A from the stored values.
         A = scs.csr_matrix((vals, (rows,cols)), (numCircles*nH,self.Nz*self.Nr) )
-        return A, numCircles
+        return A, radii
 
